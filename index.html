@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #10101c;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            background: #1b1b2c;
+            padding: 30px 20px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+<header>
+<h1 style="color:#00e5ff;">ROCK PAPER SCISSORS</h1>
+<p>Choose your weapon!</p>
+</header>
+
+<div class="score-board" style="display:flex;justify-content:space-around;background:#11111e;padding:20px;border-radius:15px;margin:25px 0;">
+<div>
+<small>PLAYER</small>
+<h2 id="player-score">0</h2>
+</div>
+<div>
+<small>COMPUTER</small>
+<h2 id="computer-score">0</h2>
+</div>
+</div>
+
+<h2>CHOOSE YOUR WEAPON</h2>
+
+<div class="weapons" style="display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin:20px 0;">
+<button class="weapon-card" data-choice="rock">✊<p>ROCK</p></button>
+<button class="weapon-card" data-choice="paper">✋<p>PAPER</p></button>
+<button class="weapon-card" data-choice="scissors">✌️<p>SCISSORS</p></button>
+</div>
+
+<div style="display:flex;justify-content:space-around;align-items:center;background:#11111e;padding:20px;border-radius:15px;">
+<div>
+PLAYER
+<div id="player-choice">Pick</div>
+</div>
+<div id="timer">VS</div>
+<div>
+COMPUTER
+<div id="computer-choice">Waiting</div>
+</div>
+</div>
+
+<h2 id="result" style="margin-top:25px;color:#00e5ff;">MAKE YOUR MOVE!</h2>
+
+<button id="reset-btn" style="margin-top:20px;padding:12px 25px;background:#00e5ff;border:0;border-radius:10px;">RESET GAME</button>
+
+</div>
+
+<script>
+let playerScore = 0;
+let computerScore = 0;
+let isPlaying = false;
+
+const playerDisplay = document.getElementById("player-choice");
+const computerDisplay = document.getElementById("computer-choice");
+const timerDisplay = document.getElementById("timer");
+const resultDisplay = document.getElementById("result");
+
+const playerScoreDisplay = document.getElementById("player-score");
+const computerScoreDisplay = document.getElementById("computer-score");
+
+const weapons = document.querySelectorAll(".weapon-card");
+
+const icons = {
+    rock: "✊",
+    paper: "✋",
+    scissors: "✌️"
+};
+
+function choice(playerChoice) {
+    if (isPlaying) return;
+
+    isPlaying = true;
+    weapons.forEach(button => button.disabled = true);
+
+    playerDisplay.textContent = icons[playerChoice];
+    computerDisplay.textContent = "❔";
+    resultDisplay.textContent = "GET READY!";
+
+    let countdown = 3;
+    timerDisplay.textContent = countdown;
+
+    const interval = setInterval(() => {
+        countdown--;
+
+        if (countdown > 0) {
+            timerDisplay.textContent = countdown;
+        } else {
+            clearInterval(interval);
+
+            const choices = ["rock", "paper", "scissors"];
+            const computerChoice =
+                choices[Math.floor(Math.random() * choices.length)];
+
+            computerDisplay.textContent = icons[computerChoice];
+
+            checkWinner(playerChoice, computerChoice);
+
+            timerDisplay.textContent = "VS";
+            weapons.forEach(button => button.disabled = false);
+            isPlaying = false;
+        }
+    }, 1000);
+}
+
+function checkWinner(player, computer) {
+    if (player === computer) {
+        resultDisplay.textContent = "IT'S A DRAW! 🤝";
+    } else if (
+        (player === "rock" && computer === "scissors") ||
+        (player === "paper" && computer === "rock") ||
+        (player === "scissors" && computer === "paper")
+    ) {
+        playerScore++;
+        playerScoreDisplay.textContent = playerScore;
+        resultDisplay.textContent = "YOU WIN! 🎉";
+    } else {
+        computerScore++;
+        computerScoreDisplay.textContent = computerScore;
+        resultDisplay.textContent = "COMPUTER WINS! 🤖";
+    }
+}
+
+weapons.forEach(button => {
+    button.addEventListener("click", () => {
+        choice(button.dataset.choice);
+    });
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+    if (isPlaying) return;
+
+    playerScore = 0;
+    computerScore = 0;
+
+    playerScoreDisplay.textContent = 0;
+    computerScoreDisplay.textContent = 0;
+
+    playerDisplay.textContent = "Pick";
+    computerDisplay.textContent = "Waiting";
+    timerDisplay.textContent = "VS";
+    resultDisplay.textContent = "MAKE YOUR MOVE!";
+});
+</script>
+
+</body>
+</html>
